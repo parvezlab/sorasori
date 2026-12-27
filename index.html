@@ -34,6 +34,19 @@ progress{width:100%;accent-color:var(--go)}
 [hidden]{display:none!important}
 header{display:flex;align-items:center;gap:12px}
 footer{text-align:center;margin-top:32px;color:var(--mute)}
+#status{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:99px;padding:10px 18px;font-weight:700}
+#status::before{content:'';flex:none;width:12px;height:12px;border-radius:50%;background:#e0a100;animation:pulse 1.4s infinite}
+#status[data-k=ok]::before{background:#1fa763;animation:none}
+#status[data-k=bad]::before{background:var(--bad);animation:none}
+@keyframes pulse{50%{opacity:.25}}
+#ring{--p:0;width:180px;height:180px;margin:0 auto 16px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--go) calc(var(--p)*1%),var(--line) 0)}
+#pct{width:148px;height:148px;border-radius:50%;background:var(--card);display:grid;place-items:center}
+#stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+#stats div{background:var(--bg);border-radius:10px;padding:10px 4px}
+#stats b{display:block;font-size:1.05rem}
+#stats span{font-size:.8rem;color:var(--mute)}
+#ctl{text-align:center;margin-top:10px}
+@media(prefers-reduced-motion:reduce){#status::before{animation:none}}
 </style>
 </head>
 <body>
@@ -50,8 +63,8 @@ footer{text-align:center;margin-top:32px;color:var(--mute)}
 <section id="send" hidden><label id="drop" tabindex="0">ফাইল টেনে আনুন, অথবা চাপ দিয়ে বেছে নিন<input type="file" id="pick" multiple hidden></label></section>
 <section id="offer" hidden><p id="list"></p><button id="accept">গ্রহণ করুন</button><button id="reject">ফিরিয়ে দিন</button></section>
 <section id="prog" hidden>
-<div id="pct">0%</div><progress id="bar" max="1" value="0"></progress>
-<p id="info"></p>
+<div id="ring" role="progressbar" aria-label="অগ্রগতি"><div id="pct">0%</div></div>
+<div id="stats"><div><b id="spd">—</b><span>গতি</span></div><div><b id="eta">—</b><span>বাকি সময়</span></div><div><b id="amt">—</b><span id="of"></span></div></div>
 <div id="ctl"><button id="pause">পস</button><button id="cancel">বাতিল</button></div>
 </section>
 <ul id="files" aria-label="ফাইলের তালিকা"></ul>
@@ -60,7 +73,7 @@ footer{text-align:center;margin-top:32px;color:var(--mute)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-const $=id=>document.getElementById(id), say=t=>$('status').textContent=t;
+const $=id=>document.getElementById(id), say=t=>{const e=$('status');e.textContent=t;e.dataset.k=/ব্যর্থ|বিচ্ছিন্ন|হলো না|যায়নি|বাতিল|সমস্যা/.test(t)?'bad':/সংযুক্ত|সেভ হয়েছে|সম্পন্ন|পৌঁছে/.test(t)?'ok':'wait'};
 const PREFIX='sorasori2-', LANES=4, BUF=4<<20, WINDOW=64<<20, HEAD=12;
 const OPT={config:{iceServers:[{urls:'stun:stun.l.google.com:19302'}]}};
 let peer,lanes=[],job=null,chain=Promise.resolve(),lock=null;
@@ -122,8 +135,11 @@ function progress(){
   const speed=(j.done-s[0][1])/((now-s[0][0])/1000)||0;
   updateRows(j);
   const r=j.total?j.done/j.total:1;
-  $('bar').value=r;$('pct').textContent=Math.floor(r*100)+'%';
-  $('info').textContent=`${size(j.done)} / ${size(j.total)}`+(j.paused?', থেমে আছে':speed?`, ${size(speed)}/s, বাকি আনুমানিক ${time((j.total-j.done)/speed)}`:'');
+  const pc=Math.floor(r*100);
+  $('ring').style.setProperty('--p',pc);$('ring').setAttribute('aria-valuenow',pc);$('pct').textContent=pc+'%';
+  $('spd').textContent=!j.paused&&speed?size(speed)+'/s':'—';
+  $('eta').textContent=j.paused?'থেমে আছে':j.done>=j.total?'শেষ':speed?time((j.total-j.done)/speed):'—';
+  $('amt').textContent=size(j.done);$('of').textContent='মোট '+size(j.total);
 }
 function setPause(v){job.paused=v;job.samples=[];$('pause').textContent=v?'রিসিউম':'পস';progress();job.wake?.()}
 function end(text){
