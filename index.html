@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>সরাসরি — একই নেটওয়ার্কে ফাইল পাঠান</title>
+<title>ParvezShare | ফাইল পাঠান সরাসরি</title>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef3f6;--ink:#10263a;--mute:#566b7c;--card:#fff;--line:#d3dfe7;--go:#0a6c74;--on:#fff;--bad:#b3362c;color-scheme:light}
@@ -32,12 +32,14 @@ progress{width:100%;accent-color:var(--go)}
 .meta{font-size:.85rem;color:var(--mute)}
 #files progress{grid-column:2/-1;height:6px}
 [hidden]{display:none!important}
+header{display:flex;align-items:center;gap:12px}
+footer{text-align:center;margin-top:32px;color:var(--mute)}
 </style>
 </head>
 <body>
 <main>
-<h1>সরাসরি</h1>
-<p>একই Wi-Fi বা LAN-এর ডিভাইসে ফাইল পাঠান।</p>
+<header><svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="12" fill="var(--go)"/><text x="24" y="31" text-anchor="middle" font-size="20" font-weight="700" fill="var(--on)">MP</text></svg><h1>ParvezShare</h1></header>
+<p>যেকোনো ডিভাইস থেকে ডিভাইসে সরাসরি ফাইল পাঠান।</p>
 <p id="status" role="status">চালু হচ্ছে…</p>
 <section id="pair">
 <div id="code">······</div><div id="qr"></div>
@@ -53,6 +55,7 @@ progress{width:100%;accent-color:var(--go)}
 <div id="ctl"><button id="pause">পস</button><button id="cancel">বাতিল</button></div>
 </section>
 <ul id="files" aria-label="ফাইলের তালিকা"></ul>
+<footer>Developed by <strong>Md. Parvez</strong></footer>
 </main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
